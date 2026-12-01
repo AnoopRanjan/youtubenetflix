@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="referrer" content="no-referrer-when-downgrade" />
+    <title>{% block title %}CinePulse Bollywood{% endblock %} &mdash; 1,100+ Free Bollywood Full Movies (&gt;1 Hour)</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}" />
+</head>
+<body data-theme="{{ initial_theme|default('white') }}">
+    <div class="app-shell">
+        <header class="site-header">
+            <div class="container header-inner">
+                <div class="header-top-row">
+                    <a href="{{ url_for('index') }}" class="brand-link">
+                        <span class="brand-mark" aria-hidden="true">&#9654;</span>
+                        <span class="brand-copy">
+                            <strong>CINE<span class="brand-accent">PULSE</span> PYTHON</strong>
+                            <small>{{ "{:,}".format(total_movies) }} Unique Free Bollywood Movies (&gt; 1 Hour) &bull; In-App Streaming</small>
+                        </span>
+                    </a>
+
+                    <div class="header-actions">
+                        <span class="status-pill" title="Python Flask WSGI Active">
+                            <span class="status-dot"></span>
+                            <span>Python Active ({{ "{:,}".format(total_movies) }} &gt;1h)</span>
+                        </span>
+
+                        <button type="button" id="themeToggleBtn" class="btn-theme-toggle" aria-label="Switch between White background and Netflix theme">
+                            <span id="themeToggleIcon">&#127769;</span>
+                            <span id="themeToggleLabel">Netflix Theme</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="header-nav-row">
+                    <nav class="main-nav" aria-label="Primary Navigation">
+                        <a href="{{ url_for('index') }}" class="nav-pill {% if active_nav == 'home' %}active{% endif %}">Home Sections</a>
+                        <a href="{{ url_for('must_watch') }}" class="nav-pill {% if active_nav == 'must-watch' %}active{% endif %}">&#128293; Must Watch</a>
+                        <a href="{{ url_for('movies_catalog') }}" class="nav-pill {% if active_nav == 'catalog' %}active{% endif %}">All Movies (&gt;1h)</a>
+                        <a href="{{ url_for('watchlist') }}" class="nav-pill {% if active_nav == 'watchlist' %}active{% endif %}">Watchlist (<span id="watchlistCount">0</span>)</a>
+                        <a href="{{ url_for('verify_console') }}" class="nav-pill {% if active_nav == 'verify' %}active{% endif %}">Verify / Mirror Lab</a>
+                    </nav>
+
+                    <form action="{{ url_for('movies_catalog') }}" method="get" class="search-form" role="search">
+                        <input
+                            type="search"
+                            name="q"
+                            value="{{ search_query|default('') }}"
+                            placeholder="Search movie, actor (Akshay, Amitabh, SRK), studio&hellip;"
+                            aria-label="Search movies"
+                        />
+                        <button type="submit" class="btn-search">Search</button>
+                    </form>
+                </div>
+            </div>
+        </header>
+
+        <main class="container main-content">
+            {% block content %}{% endblock %}
+        </main>
+
+        <footer class="site-footer">
+            <div class="container footer-inner">
+                <div>
+                    <strong>CinePulse Bollywood (Python Flask Edition)</strong> &mdash; {{ "{:,}".format(total_movies) }} unique movies strictly &gt; 60 minutes across 8 non-overlapping sections.
+                </div>
+                <div>
+                    Dynamic Deployment Origin: <code>{{ embed_origin }}</code> &bull; Auto-Mirror &amp; Dual-Theme Ready
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <div id="toastRoot" class="toast-root" aria-live="polite"></div>
+
+    <script src="https://www.youtube.com/iframe_api" async></script>
+    <script src="{{ url_for('static', filename='js/player.js') }}"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

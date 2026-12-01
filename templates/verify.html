@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block title %}Video Verification & Mirror Lab{% endblock %}
+
+{% block content %}
+<section class="row-header">
+    <h2>Python Video Verification &amp; Auto-Mirror Lab</h2>
+</section>
+
+<div class="api-lab-card">
+    <div>
+        <h3 style="margin:0 0 0.35rem;">1. Verify Any YouTube Stream (<code>POST /api/verify-video</code>)</h3>
+        <p style="margin:0;color:var(--text-secondary);font-size:0.86rem;">
+            Checks live oEmbed availability and YouTube embed status directly from the Python server.
+        </p>
+    </div>
+    <form id="verifyVideoForm" class="inline-verify-form">
+        <input type="text" id="verifyVideoIdInput" value="TIQ5hrfermg" maxlength="11" placeholder="11-char YouTube ID" required />
+        <button type="submit" class="btn-primary-red">Verify Stream</button>
+    </form>
+    <div id="verifyOutputBox" class="verify-output-box">Ready. Click Verify Stream to test live YouTube verification.</div>
+</div>
+
+<div class="api-lab-card">
+    <div>
+        <h3 style="margin:0 0 0.35rem;">2. Test Python In-App Mirror Resolver (<code>GET /api/find-mirror/&lt;movie_id&gt;</code>)</h3>
+        <p style="margin:0;color:var(--text-secondary);font-size:0.86rem;">
+            If an official video ever restricts embedding on a deployed origin, Python dynamically locates an alternate &gt;1hr embeddable upload for the same movie ID.
+        </p>
+    </div>
+    <form id="mirrorTestForm" class="inline-verify-form">
+        <input type="number" id="mirrorMovieIdInput" value="1" min="1" max="{{ total_movies }}" required />
+        <button type="submit" class="btn-secondary">Resolve Alternate Mirror</button>
+    </form>
+    <div id="mirrorOutputBox" class="verify-output-box">Ready. Enter any movie ID (1&ndash;{{ total_movies }}) to test Python mirror resolution.</div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.getElementById("verifyVideoForm")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const out = document.getElementById("verifyOutputBox");
+    const vid = document.getElementById("verifyVideoIdInput").value.trim();
+    out.textContent = "Verifying via Python /api/verify-video...";
+    const r = await fetch("/api/verify-video", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ video_id: vid })
+    });
+    out.textContent = JSON.stringify(await r.json(), null, 2);
+});
+
+document.getElementById("mirrorTestForm")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const out = document.getElementById("mirrorOutputBox");
+    const mid = document.getElementById("mirrorMovieIdInput").value;
+    out.textContent = `Resolving alternate >1hr mirror for movie #${mid}...`;
+    const r = await fetch(`/api/find-mirror/${mid}`);
+    out.textContent = JSON.stringify(await r.json(), null, 2);
+});
+</script>
+{% endblock %}

@@ -1,0 +1,55 @@
+<article class="movie-card">
+    <div class="video-stage-box"
+         data-movie-id="{{ movie.id }}"
+         data-youtube-id="{{ movie.youtube_id }}"
+         data-youtube-url="{{ movie.youtube_url }}"
+         data-title="{{ movie.title }}">
+        <img
+            src="{{ movie.thumbnail_max }}"
+            alt="{{ movie.title }} Official Thumbnail"
+            class="yt-thumb-poster"
+            loading="lazy"
+            onload="if(this.naturalWidth <= 120 && !this.dataset.fb){this.dataset.fb='1'; this.src='{{ movie.thumbnail_hq }}';}"
+            onerror="if(!this.dataset.fb){this.dataset.fb='1'; this.src='{{ movie.thumbnail_hq }}';}"
+        />
+        <div class="card-badges-top">
+            <span class="badge-duration">{{ movie.duration_label }}</span>
+            {% if movie.must_watch %}
+                <span class="badge-must">Must Watch</span>
+            {% endif %}
+        </div>
+        <button type="button" class="netflix-play-overlay" aria-label="Play {{ movie.title }} inline">
+            <span class="netflix-play-circle">&#9654;</span>
+            <span class="overlay-caption">Play Inline ({{ movie.duration_label }})</span>
+        </button>
+    </div>
+
+    <div class="card-progress-strip" hidden>
+        <div class="card-progress-fill" data-movie-id="{{ movie.id }}" style="width:0%"></div>
+    </div>
+
+    <div class="card-body">
+        <div>
+            <div class="card-title-row">
+                <h3 class="card-title">
+                    <a href="{{ url_for('watch', movie_id=movie.id) }}">{{ movie.title }} ({{ movie.year }})</a>
+                </h3>
+                <span class="card-rating">&#9733; {{ "%.1f"|format(movie.imdb_rating) }}</span>
+            </div>
+            <div class="card-submeta">{{ movie.channel_name }} &bull; {{ movie.genres|join(' / ') }}</div>
+            <div class="card-cast-line">{{ movie.cast }}</div>
+        </div>
+
+        <div class="card-actions">
+            <a href="{{ url_for('watch', movie_id=movie.id) }}" class="btn-primary-red">
+                &#9654; Watch Here
+            </a>
+            <a href="{{ movie.youtube_url }}" target="_blank" rel="noopener noreferrer" class="btn-secondary">
+                New Tab &#8599;
+            </a>
+            <button type="button" class="btn-ghost toggle-watch-btn" data-movie-id="{{ movie.id }}" title="Bookmark to Watchlist">
+                &#9734;
+            </button>
+        </div>
+    </div>
+</article>

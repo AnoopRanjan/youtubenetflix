@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% block title %}Home{% endblock %}
+
+{% block content %}
+{% if hero %}
+<section class="hero-stage">
+    <div class="hero-info">
+        <span class="hero-kicker">&#128293; Featured Free Full-Length Bollywood (&gt; 1 Hour)</span>
+        <h1>{{ hero.title }} ({{ hero.year }})</h1>
+        <div class="hero-meta-line">
+            <span class="meta-chip rating">&#9733; {{ "%.1f"|format(hero.imdb_rating) }}</span>
+            <span class="meta-chip duration">{{ hero.duration_label }} ({{ hero.duration_minutes }}m)</span>
+            <span class="meta-chip">{{ hero.channel_name }}</span>
+            <span class="meta-chip">{{ hero.section_name }}</span>
+        </div>
+        <p class="hero-desc">{{ hero.description }}</p>
+        <div class="hero-cast">Director: {{ hero.director }} &bull; Cast: {{ hero.cast }}</div>
+        <div class="hero-buttons">
+            <a href="{{ url_for('watch', movie_id=hero.id) }}" class="btn-primary-red">&#9654; Watch Full Cinema Page</a>
+            <a href="{{ url_for('movies_catalog') }}" class="btn-secondary">Browse All {{ "{:,}".format(total_movies) }} Movies &rarr;</a>
+            <a href="{{ hero.youtube_url }}" target="_blank" rel="noopener noreferrer" class="btn-ghost">Open on YouTube &#8599;</a>
+        </div>
+    </div>
+
+    <div class="video-stage-box"
+         data-movie-id="{{ hero.id }}"
+         data-youtube-id="{{ hero.youtube_id }}"
+         data-youtube-url="{{ hero.youtube_url }}"
+         data-title="{{ hero.title }}">
+        <img src="{{ hero.thumbnail_max }}"
+             alt="{{ hero.title }} Thumbnail"
+             class="yt-thumb-poster"
+             onload="if(this.naturalWidth <= 120 && !this.dataset.fb){this.dataset.fb='1'; this.src='{{ hero.thumbnail_hq }}';}"
+             onerror="if(!this.dataset.fb){this.dataset.fb='1'; this.src='{{ hero.thumbnail_hq }}';}" />
+        <button type="button" class="netflix-play-overlay" aria-label="Stream {{ hero.title }} inline">
+            <span class="netflix-play-circle">&#9654;</span>
+            <span class="overlay-caption">Play Inline ({{ hero.duration_label }})</span>
+        </button>
+    </div>
+</section>
+{% endif %}
+
+<section class="stats-banner" aria-label="Catalogue Summary">
+    <div class="stat-card"><strong>{{ "{:,}".format(total_movies) }} Movies</strong><span>100% Unique Verified Free Bollywood</span></div>
+    <div class="stat-card"><strong>{{ min_len }}m &ndash; {{ max_len }}m</strong><span>Every Title Strictly &gt; 1 Hour</span></div>
+    <div class="stat-card"><strong>{{ sections|length }} Sections</strong><span>Zero Repeated Movies Across Sections</span></div>
+    <div class="stat-card"><strong>{{ "{:,}".format(studio_count) }} Channels</strong><span>Official &amp; Verified YouTube Sources</span></div>
+</section>
+
+{% for rail in section_rails %}
+    {% if rail.movies %}
+    <section class="netflix-row-section">
+        <div class="row-header">
+            <h2>{{ rail.name }} <span class="row-count-badge">{{ rail.total_count }} Unique Movies</span></h2>
+            <div class="row-arrows">
+                <a href="{{ url_for('section_view', section_id=rail.id) }}" class="btn-ghost">View All ({{ rail.total_count }}) &rarr;</a>
+                <button type="button" class="row-scroll-btn" data-target="row-{{ rail.id }}" data-dir="-1" aria-label="Scroll left">&#8249;</button>
+                <button type="button" class="row-scroll-btn" data-target="row-{{ rail.id }}" data-dir="1" aria-label="Scroll right">&#8250;</button>
+            </div>
+        </div>
+        <div class="netflix-scroll-track" id="row-{{ rail.id }}">
+            {% for movie in rail.movies %}
+                {% include '_movie_card.html' %}
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+{% endfor %}
+{% endblock %}

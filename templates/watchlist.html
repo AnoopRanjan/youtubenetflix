@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block title %}My Watchlist{% endblock %}
+
+{% block content %}
+<section class="row-header">
+    <h2>My Saved Watchlist <span class="row-count-badge" id="wlHeaderCount">0 Saved</span></h2>
+    <a href="{{ url_for('movies_catalog') }}" class="btn-secondary">Browse All {{ "{:,}".format(total_movies) }} Movies &rarr;</a>
+</section>
+
+<div id="watchlistContainer">
+    <div class="empty-state">
+        <h3>Loading your watchlist&hellip;</h3>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", async () => {
+    const ids = window.CinePulseStore.getWatchlist();
+    document.getElementById("wlHeaderCount").textContent = `${ids.length} Saved`;
+    const box = document.getElementById("watchlistContainer");
+    if (!ids.length) {
+        box.innerHTML = `<div class="empty-state"><h3>Your Watchlist is Empty</h3><p>Click the &#9734; button on any movie card to bookmark it here.</p><a href="{{ url_for('movies_catalog') }}" class="btn-primary-red">Browse All {{ "{:,}".format(total_movies) }} Movies</a></div>`;
+        return;
+    }
+    try {
+        const resp = await fetch("/api/movies/by-ids", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ ids })
+        });
+        const data = await resp.json();
+        const items = data.items || [];
+        if (!items.length) {
+            box.innerHTML = `<div class="empty-state"><h3>No saved movies found</h3></div>`;
+            return;
+        }
+        box.innerHTML = `<section class="movies-grid">${items.map((m) => `
+            <article class="movie-card">
+                <div class="video-stage-box">
+                    <img src="${m.thumbnail_hq}" alt="${m.title}" class="yt-thumb-poster" loading="lazy" />
+                    <div class="card-badges-top">
+                        <span class="badge-duration">${m.duration_label}</span>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div>
+                        <div class="card-title-row">
+                            <h3 class="card-title"><a href="/watch/${m.id}">${m.title} (${m.year})</a></h3>
+                            <span class="card-rating">&#9733; ${Number(m.imdb_rating).toFixed(1)}</span>
+                        </div>
+                        <div class="card-submeta">${m.channel_name} &bull; ${m.section_name}</div>
+                    </div>
+                    <div class="card-actions">
+                        <a href="/watch/${m.id}" class="btn-primary-red">&#9654; Watch Here</a>
+                        <a href="${m.youtube_url}" target="_blank" rel="noopener noreferrer" class="btn-secondary">New Tab &#8599;</a>
+                        <button type="button" class="btn-ghost" onclick="window.CinePulseStore.toggleWatchlist(${m.id}); location.reload();">&times;</button>
+                    </div>
+                </div>
+            </article>`).join("")}</section>`;
+    } catch (e) {
+        box.innerHTML = `<div class="empty-state"><h3>Unable to load watchlist: ${e.message}</h3></div>`;
+    }
+});
+</script>
+{% endblock %}

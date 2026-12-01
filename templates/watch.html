@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+
+{% block title %}{{ movie.title }} ({{ movie.year }}) - Watch Full Movie{% endblock %}
+
+{% block content %}
+<div class="breadcrumb-bar">
+    <div class="breadcrumb-links">
+        <a href="{{ url_for('index') }}">Home</a>
+        <span>/</span>
+        <a href="{{ url_for('section_view', section_id=movie.section_id) }}">{{ movie.section_name }}</a>
+        <span>/</span>
+        <strong>{{ movie.title }}</strong>
+    </div>
+    <div>
+        Channel: <strong>{{ movie.channel_name }}</strong>
+    </div>
+</div>
+
+<div class="watch-layout" id="watchLayout">
+    <div class="watch-player-col">
+        <!-- Multi-Server Switcher for Guaranteed Playback on Deployment -->
+        <div class="server-bar">
+            <div class="server-btn-group">
+                <button type="button" class="server-btn active" data-server="youtube" onclick="switchWatchServer('youtube')">
+                    &#9654; Server 1: Official YouTube
+                </button>
+                <button type="button" class="server-btn" data-server="nocookie" onclick="switchWatchServer('nocookie')">
+                    Server 2: Privacy Nocookie
+                </button>
+                <button type="button" class="server-btn" data-server="mirror" onclick="loadPythonMirror({{ movie.id }})">
+                    Server 3: Find Working Mirror
+                </button>
+            </div>
+
+            <div class="server-btn-group">
+                <button type="button" id="watchTheatreBtn" class="btn-ghost">Theatre Width</button>
+                <button type="button" id="watchFullscreenBtn" class="btn-ghost">Fullscreen</button>
+                <a href="{{ movie.youtube_url }}" target="_blank" rel="noopener noreferrer" class="btn-primary-red">
+                    Watch in New Tab &#8599;
+                </a>
+            </div>
+        </div>
+
+        <!-- 16:9 In-App Video Player Stage -->
+        <div class="watch-stage-wrap" id="watchStageWrap">
+            <iframe
+                id="mainWatchIframe"
+                class="yt-stream-frame"
+                data-movie-id="{{ movie.id }}"
+                data-youtube-id="{{ movie.youtube_id }}"
+                src="{{ embed_primary }}"
+                title="{{ movie.title }} - Full Movie Stream"
+                referrerpolicy="no-referrer-when-downgrade"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                allowfullscreen>
+            </iframe>
+
+            <!-- Intelligent Error Recovery Overlay -->
+            <div id="watchFallbackOverlay" class="embed-fallback-overlay" hidden>
+                <div class="fallback-card">
+                    <span class="fallback-icon">&#9888;</span>
+                    <h3>Studio Embed Restricted</h3>
+                    <p>
+                        The uploader ({{ movie.channel_name }}) may restrict embedding on this domain/region. Click below to find a working mirror inside this page or open the official release:
+                    </p>
+                    <div class="fallback-actions">
+                        <button type="button" onclick="loadPythonMirror({{ movie.id }})" class="btn-primary-red">
+                            Auto-Find Working In-App Mirror
+                        </button>
+                        <button type="button" onclick="switchWatchServer('nocookie')" class="btn-secondary">
+                            Try Privacy Server 2
+                        </button>
+                        <a href="{{ movie.youtube_url }}" target="_blank" rel="noopener noreferrer" class="btn-secondary">
+                            Open on YouTube &#8599;
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Status & Progress Strip -->
+        <div class="modal-controls-strip">
+            <div class="progress-readout">
+                <div id="watchSourceStatus" style="font-weight:600;">
+                    Streaming via Server 1 ({{ movie.channel_name }}) &bull; Origin: <code>{{ embed_origin }}</code>
+                </div>
+                <div style="display:flex;align-items:center;gap:0.6rem;margin-top:0.35rem;">
+                    <span>Progress: <strong id="watchProgressPct">0%</strong></span>
+                    <div class="progress-bar-track" style="flex:1;margin-top:0;">
+                        <div id="watchProgressBar" class="progress-bar-fill" style="width:0%;"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="strip-buttons">
+                <button type="button" id="watchMarkDoneBtn" class="btn-secondary">Mark Watched</button>
+                <button type="button" class="btn-ghost toggle-watch-btn" data-movie-id="{{ movie.id }}">&#9734; Watchlist</button>
+                <a href="{{ url_for('watch', movie_id=next_movie_id) }}" class="btn-primary-red">Next Movie &#9654;</a>
+            </div>
+        </div>
+
+        <!-- Synopsis & Cast Card -->
+        <section class="watch-meta-card">
+            <div class="hero-meta-line" style="margin-bottom:0.2rem;">
+                <span class="meta-chip rating">&#9733; {{ "%.1f"|format(movie.imdb_rating) }}</span>
+                <span class="meta-chip duration">{{ movie.duration_label }} ({{ movie.duration_minutes }} min)</span>
+                <span class="meta-chip">{{ movie.year }}</span>
+                <span class="meta-chip">{{ movie.section_name }}</span>
+                <span class="meta-chip">{{ movie.genres|join(' / ') }}</span>
+            </div>
+            <h1>{{ movie.title }}</h1>
+            {% if movie.tagline %}
+                <p class="modal-tagline">"{{ movie.tagline }}"</p>
+            {% endif %}
+            <p class="hero-desc">{{ movie.description }}</p>
+            <div class="modal-credits">
+                <strong>Director:</strong> {{ movie.director }} &nbsp;&bull;&nbsp;
+                <strong>Cast:</strong> {{ movie.cast }} &nbsp;&bull;&nbsp;
+                <strong>Studio Channel:</strong> {{ movie.channel_name }}
+            </div>
+        </section>
+    </div>
+
+    <!-- Right Sidebar: More Unique Movies From This Exact Section -->
+    <aside class="watch-sidebar">
+        <h3>More in {{ movie.section_name }}</h3>
+        <div class="related-list">
+            {% for sim in same_section_movies %}
+                <a href="{{ url_for('watch', movie_id=sim.id) }}" class="related-item">
+                    <img src="{{ sim.thumbnail_hq }}" alt="{{ sim.title }}" loading="lazy" />
+                    <div class="related-item-info">
+                        <strong>{{ sim.title }} ({{ sim.year }})</strong>
+                        <span>{{ sim.duration_label }} &bull; &#9733; {{ "%.1f"|format(sim.imdb_rating) }}</span>
+                    </div>
+                </a>
+            {% endfor %}
+        </div>
+        <a href="{{ url_for('section_view', section_id=movie.section_id) }}" class="btn-secondary" style="width:100%;">
+            Browse Entire Section &rarr;
+        </a>
+    </aside>
+</div>
+{% endblock %}
